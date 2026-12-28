@@ -41,6 +41,10 @@ class Person < ApplicationRecord
   scope :in_circle, -> { joins(:in_users_circles).distinct }
   scope :interaction_too_old, -> { where('last_interaction_at < ? OR last_interaction_at IS NULL', (Date.today - ACCEPTABLE_DELAY)) }
   scope :dirty, -> { where(last_name: nil) }
+  scope :blacklisted, -> {
+    joins(:emails)
+    .merge(Person::Email.blacklisted)
+  }
   scope :search, -> (query) {
     left_joins(:emails)
       .where("people.first_name ILIKE :q OR people.last_name ILIKE :q OR person_emails.value ILIKE :q", q: "%#{query}%")
@@ -63,6 +67,10 @@ class Person < ApplicationRecord
 
   def email
     emails.first.value
+  end
+
+  def blacklist!
+    update_column :hidden, true
   end
 
   def to_s

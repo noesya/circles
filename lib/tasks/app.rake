@@ -4,6 +4,11 @@ namespace :app do
     AllUsersSyncJob.perform_later
   end
 
+  desc 'Clean'
+  task clean: :environment do
+    Person.blacklisted.update_all(hidden: true)
+  end
+
   # FIXME @SebouChu help! La tâche ne fonctionne pas, c'est peut-être une histoire de plan Scalingo insuffisant ?
   namespace :db do
     desc 'Get database from Scalingo'
@@ -19,7 +24,6 @@ namespace :app do
         sh 'tar zxvf db/scalingo-dump.tar.gz -C db/' # Extract the new backup archive
         sh 'rm db/scalingo-dump.tar.gz' # Remove the backup archive
         sh 'mv db/*.pgsql db/latest.dump' # Rename the backup file
-        return
         sh 'DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bundle exec rails db:drop'
         sh 'bundle exec rails db:create'
         begin

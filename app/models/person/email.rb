@@ -18,13 +18,41 @@
 #  fk_rails_...  (person_id => people.id)
 #
 class Person::Email < ApplicationRecord
+
+  BLACKLIST = [
+    '@amazonses.com',
+    '@mail.my.cloud.solarwinds.com',
+    'bounces.google.com'
+  ]
+
   belongs_to :person
 
   normalizes :value, with: ->(value) { value.to_s.strip.downcase }
 
   scope :up_to_date, -> { where(obsolete: false) }
+  scope :blacklisted, -> {
+    where(
+      BLACKLIST.map { 'value ILIKE ?' }.join(' OR '), 
+      *BLACKLIST.map { |fragment| "%#{fragment}%" } 
+    )
+  }
+
+  after_save :blacklist_if_necessary
+
+  def blacklisted?
+    BLACKLIST.each do |fragment|
+      return true if value.include?(fragment)
+    end
+    false
+  end
 
   def to_s
     "#{value}"
+  end
+
+  protected
+
+  def blacklist_if_necessary
+    person.blacklist! if blacklisted?
   end
 end

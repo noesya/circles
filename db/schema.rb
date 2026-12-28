@@ -162,16 +162,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_171243) do
   end
 
   create_table "interactions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.text "description"
-    t.string "external_url"
+    t.uuid "person_id", null: false
+    t.uuid "user_id", null: false
     t.integer "kind", null: false
     t.datetime "occurred_at", null: false
-    t.uuid "person_id", null: false
-    t.string "source_id"
     t.string "title"
+    t.text "description"
+    t.string "external_url"
+    t.string "source_id"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "user_id", null: false
     t.index ["occurred_at"], name: "index_interactions_on_occurred_at"
     t.index ["person_id"], name: "index_interactions_on_person_id"
     t.index ["user_id", "person_id", "source_id"], name: "index_interactions_on_user_id_and_person_id_and_source_id", unique: true, where: "(source_id IS NOT NULL)"
@@ -179,15 +179,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_171243) do
   end
 
   create_table "people", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "company"
     t.datetime "created_at", null: false
     t.string "first_name"
-    t.boolean "hidden", default: false, null: false
-    t.string "job_title"
-    t.datetime "last_interaction_at"
     t.string "last_name"
-    t.integer "source"
     t.datetime "updated_at", null: false
+    t.string "company"
+    t.string "job_title"
+    t.boolean "hidden", default: false, null: false
+    t.integer "source"
+    t.datetime "last_interaction_at"
   end
 
   create_table "people_users", id: false, force: :cascade do |t|
@@ -197,47 +197,47 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_05_171243) do
   end
 
   create_table "person_emails", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.boolean "obsolete", default: false, null: false
-    t.uuid "person_id", null: false
-    t.datetime "updated_at", null: false
     t.string "value"
+    t.uuid "person_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "obsolete", default: false, null: false
     t.index ["person_id"], name: "index_person_emails_on_person_id"
   end
 
   create_table "person_phones", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "canonical"
-    t.datetime "created_at", null: false
-    t.boolean "obsolete", default: false, null: false
-    t.uuid "person_id", null: false
-    t.datetime "updated_at", null: false
     t.string "value"
+    t.uuid "person_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "obsolete", default: false, null: false
     t.index ["person_id"], name: "index_person_phones_on_person_id"
   end
 
   create_table "user_google_contacts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.uuid "person_id", null: false
-    t.string "resource_name", null: false
-    t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
+    t.string "resource_name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["person_id"], name: "index_user_google_contacts_on_person_id"
     t.index ["user_id"], name: "index_user_google_contacts_on_user_id"
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.datetime "calendar_synced_at"
     t.datetime "created_at", null: false
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
-    t.string "first_name"
-    t.string "last_name"
-    t.datetime "mail_synced_at"
-    t.uuid "person_id"
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
     t.datetime "updated_at", null: false
+    t.string "first_name"
+    t.string "last_name"
+    t.datetime "calendar_synced_at"
+    t.datetime "mail_synced_at"
+    t.uuid "person_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["person_id"], name: "index_users_on_person_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
