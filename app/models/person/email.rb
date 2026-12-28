@@ -22,7 +22,8 @@ class Person::Email < ApplicationRecord
   BLACKLIST = [
     '@amazonses.com',
     '@mail.my.cloud.solarwinds.com',
-    'bounces.google.com'
+    'bounces.google.com',
+    '@bounce.stripe.com'
   ]
 
   belongs_to :person
